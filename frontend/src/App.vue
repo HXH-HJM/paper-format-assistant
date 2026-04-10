@@ -138,8 +138,7 @@
                 <div class="margin-grid">
                   <div v-for="(key, label) in marginFields" :key="key" class="margin-item">
                     <el-input-number
-                      v-model="formatRules[key]"
-                      :min="0.5" :max="8" :step="0.1"
+                      v-model="(formatRules as any)[key]"
                       :controls="false"
                       size="small"
                     />
@@ -298,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, nextTick, onMounted } from 'vue'
+import { ref, reactive, nextTick } from 'vue'
 import { ElMessage, ElNotification } from 'element-plus'
 import axios from 'axios'
 import {

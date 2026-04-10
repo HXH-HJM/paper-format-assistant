@@ -1,55 +1,27 @@
-# 生产环境 Docker Compose
 version: '3.8'
 
 services:
-  # Nginx 反向代理
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/ssl:/etc/nginx/ssl:ro
-      - ./frontend/dist:/var/www/html:ro
-    depends_on:
-      - backend
-    restart: unless-stopped
-
-  # 后端 API
-  backend:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
+    container_name: paper-format-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
     volumes:
-      - uploads_data:/app/uploads
-      - outputs_data:/app/outputs
+      # 持久化上传文件和输出文件
+      - paper-uploads:/app/uploads
+      - paper-outputs:/app/outputs
     environment:
       - PYTHONUNBUFFERED=1
-    restart: unless-stopped
-    deploy:
-      replicas: 2
-      resources:
-        limits:
-          cpus: '1'
-          memory: 1G
-
-  # Caddy (可选的 HTTPS 反向代理)
-  caddy:
-    image: caddy:2-alpine
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./frontend/dist:/var/www/html:ro
-      - caddy_data:/data
-    depends_on:
-      - backend
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
 volumes:
-  uploads_data:
-  outputs_data:
-  caddy_data:
+  paper-uploads:
+  paper-outputs:

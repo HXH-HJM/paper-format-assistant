@@ -30,7 +30,6 @@ outputs/
 logs/
 
 # Docker
-.dockerignore
 
 # 测试
 .pytest_cache/

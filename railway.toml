@@ -1,0 +1,21 @@
+[railway]
+  service = "paper-format-assistant"
+  zone = "eastasia"
+
+[build]
+  builder = "dockerfile"
+  dockerfilePath = "Dockerfile"
+
+[deploy]
+  num_replicas = 1
+  restart_policy_type = "ALWAYS"
+  restart_policy_max_retries = 10
+  healthcheck_path = "/health"
+  port = 8000
+
+[settings]
+  # Railway 自动设置 PORT 环境变量
+
+[[variables]]
+  name = "PYTHONUNBUFFERED"
+  value = "1"
