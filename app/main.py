@@ -8,7 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from app.config import UPLOADS_DIR, OUTPUTS_DIR
-from app.routers import upload, format_router, download
+from app.routers import upload, download
+from app.routers import format as format_router
 
 
 @asynccontextmanager

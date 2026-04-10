@@ -26,8 +26,8 @@ class FontRule(BaseModel):
 class ParagraphRule(BaseModel):
     """段落规则"""
     line_spacing: float = 1.5         # 行距倍数
-    first_line_indent: float = 2.0    # 首行缩进（字符）
-    alignment: str = "left"           # 对齐方式
+    first_line_indent: float = 2.0    # 首行缩进（字符数，0表示不缩进）
+    alignment: str = "justify"        # 对齐方式: left/center/right/justify
 
 
 class HeadingRule(BaseModel):
@@ -36,13 +36,25 @@ class HeadingRule(BaseModel):
     font_name: str = "黑体"
     font_size: float = 16.0
     is_bold: bool = True
+    alignment: Optional[str] = "left"   # 标题对齐方式
+    space_before: Optional[float] = None  # 段前间距（磅）
+    space_after: Optional[float] = None   # 段后间距（磅）
 
 
 class FormatRules(BaseModel):
     """完整格式化规则"""
     font: FontRule = FontRule()
     paragraph: ParagraphRule = ParagraphRule()
-    headings: List[HeadingRule] = []
+    headings: List[HeadingRule] = Field(
+        default_factory=lambda: [
+            HeadingRule(level=1, font_name="黑体", font_size=16.0, is_bold=True,
+                        alignment="center", space_before=24.0, space_after=12.0),
+            HeadingRule(level=2, font_name="黑体", font_size=14.0, is_bold=True,
+                        alignment="left", space_before=18.0, space_after=9.0),
+            HeadingRule(level=3, font_name="黑体", font_size=12.0, is_bold=True,
+                        alignment="left", space_before=12.0, space_after=6.0),
+        ]
+    )
     paper_size: str = "A4"
     margin_top: float = 2.54           # 上边距(cm)
     margin_bottom: float = 2.54
